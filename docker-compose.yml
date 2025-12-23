@@ -1,0 +1,30 @@
+# version: '3.8'
+services:
+  app:
+    build: 
+      context: .
+      dockerfile: dockerfile.app
+    ports:
+      - "8000:8000"
+    volumes:
+      # - ./app:/app/app
+      - ./app:/app
+    depends_on:
+      - db
+    env_file:
+      - .env
+    environment:
+      DATABASE_HOSTNAME: db
+  db:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${DATABASE_USERNAME}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+volumes:
+  pg_data: 
